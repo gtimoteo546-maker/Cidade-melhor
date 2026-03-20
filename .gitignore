@@ -1,0 +1,29 @@
+# IDEs and OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Python / FastAPI (cidade-atenta-api)
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+.venv/
+env/
+*.sqlite3
+
+# Android / Kotlin (cidade-atenta)
+*.iml
+.gradle/
+local.properties
+/build/
+app/build/
+cidade-atenta/build/
+cidade-atenta/app/build/
+cidade-atenta/.gradle/
+cidade-atenta/local.properties
+
+# Logs
+*.log
