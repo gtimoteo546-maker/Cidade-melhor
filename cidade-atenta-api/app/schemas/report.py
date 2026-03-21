@@ -57,6 +57,9 @@ class PublicMapReport(BaseModel):
     status: str
     latitude: float
     longitude: float
+    description: str = ""
+    author_name: Optional[str] = None
+    image_urls: list[str] = []
     created_at: str
 
 

@@ -13,7 +13,7 @@ def generate_protocol() -> str:
     and formats it as  CA-YYYY-NNNNNN.
     """
     admin = get_supabase_admin()
-    result = admin.rpc("nextval", {"seqname": "report_protocol_seq"}).execute()
+    result = admin.rpc("get_next_sequence_value", {"seq_name": "report_protocol_seq"}).execute()
 
     if result.data:
         seq_num = int(result.data)

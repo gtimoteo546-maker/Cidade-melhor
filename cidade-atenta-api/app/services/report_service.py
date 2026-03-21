@@ -115,18 +115,23 @@ class ReportService:
         return [_build_report_response(r, self.report_repo, self.history_repo) for r in rows]
 
     def get_public_map(self) -> list[dict]:
-        rows = self.report_repo.list_public_map()
+        """Fetch all reports for public map pins."""
+        res = self.report_repo.db.table("reports").select("*, categories(name), app_users(name)").execute()
+        
         result = []
-        for r in rows:
-            cat_name = ""
-            if r.get("categories"):
-                cat_name = r["categories"].get("name", "") if isinstance(r["categories"], dict) else ""
+        for r in (res.data or []):
+            cat_name = r.get("categories", {}).get("name", "Geral") if r.get("categories") else "Geral"
+            author_name = r.get("app_users", {}).get("name", "Cidadão") if r.get("app_users") else None
+            
             result.append({
                 "id": r["id"],
                 "category_name": cat_name,
+                "author_name": author_name if not r.get("anonymous") else None,
                 "status": r["status"],
                 "latitude": r["latitude"],
                 "longitude": r["longitude"],
+                "description": r.get("description", ""),
+                "image_urls": [img["file_url"] for img in self.report_repo.get_images(r["id"]) if img["image_type"] == "report"],
                 "created_at": r["created_at"],
             })
         return result
