@@ -1,9 +1,13 @@
 package com.cidadeatenta.app.ui.screens.map
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -23,13 +27,14 @@ import com.cidadeatenta.app.data.model.Report
 @Composable
 fun PublicMapScreen(
     viewModel: PublicMapViewModel,
-    onNavigateBack: () -> Unit
+    onNavigateToCreate: () -> Unit,
+    onNavigateToMyReports: () -> Unit,
+    onNavigateToAdmin: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    // Câmera padrão definida aproximadamente no centro do Brasil
     val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(LatLng(-23.5505, -46.6333), 12f) // Exemplo: São Paulo
+        position = CameraPosition.fromLatLngZoom(LatLng(-23.5505, -46.6333), 12f)
     }
 
     var selectedReport by remember { mutableStateOf<com.cidadeatenta.app.data.model.PublicMapReport?>(null) }
@@ -38,17 +43,11 @@ fun PublicMapScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Mapa de Ocorrências", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
+            CenterAlignedTopAppBar(
+                title = { Text("Cidade Atenta", fontWeight = FontWeight.ExtraBold) },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
         }
@@ -75,7 +74,7 @@ fun PublicMapScreen(
                     GoogleMap(
                         modifier = Modifier.fillMaxSize(),
                         cameraPositionState = cameraPositionState,
-                        uiSettings = MapUiSettings(zoomControlsEnabled = true)
+                        uiSettings = MapUiSettings(zoomControlsEnabled = false)
                     ) {
                         reports.forEach { report ->
                             val position = LatLng(report.latitude, report.longitude)
@@ -108,18 +107,46 @@ fun PublicMapScreen(
                         }
                     }
 
-                    // Card sobreposto com informações
-                    Card(
+                    // Barra Flutuante de Navegação
+                    Surface(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
-                            .padding(16.dp)
-                            .fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
+                            .padding(bottom = 24.dp, start = 16.dp, end = 16.dp)
+                            .fillMaxWidth(0.9f)
+                            .height(72.dp),
+                        shape = RoundedCornerShape(36.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
+                        tonalElevation = 8.dp,
+                        shadowElevation = 12.dp
                     ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text("Visão Geral", fontWeight = FontWeight.Bold)
-                            Text("${reports.size} ocorrência(s) registrada(s) na plataforma.")
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = onNavigateToAdmin) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(Icons.Default.List, contentDescription = null)
+                                    Text("Admin", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                            
+                            FloatingActionButton(
+                                onClick = onNavigateToCreate,
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                shape = CircleShape,
+                                modifier = Modifier.size(56.dp)
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = "Nova Ocorrência")
+                            }
+
+                            IconButton(onClick = onNavigateToMyReports) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(Icons.Default.Person, contentDescription = null)
+                                    Text("Meus", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
                         }
                     }
                 }

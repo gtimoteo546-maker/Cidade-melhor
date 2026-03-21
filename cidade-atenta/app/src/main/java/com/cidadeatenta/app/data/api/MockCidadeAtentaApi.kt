@@ -70,6 +70,13 @@ class MockCidadeAtentaApi : CidadeAtentaApi {
         return categories
     }
 
+    private fun okhttp3.RequestBody?.readString(): String {
+        if (this == null) return ""
+        val buffer = okio.Buffer()
+        this.writeTo(buffer)
+        return buffer.readUtf8()
+    }
+
     override suspend fun createReport(
         categoryId: okhttp3.RequestBody,
         description: okhttp3.RequestBody,
@@ -81,21 +88,27 @@ class MockCidadeAtentaApi : CidadeAtentaApi {
     ): Report {
         delay(1000)
         
-        val catId = "1"
+        val catId = categoryId.readString()
+        val desc = description.readString()
+        val lat = latitude.readString().toDoubleOrNull() ?: 0.0
+        val lng = longitude.readString().toDoubleOrNull() ?: 0.0
+        val addr = address?.readString() ?: "Localização capturada"
+        val isAnon = anonymous.readString().toBoolean()
+        
         val category = categories.find { it.id == catId }
         
         val newReport = Report(
             id = java.util.UUID.randomUUID().toString(),
             protocol = "O-2023-${(1000..9999).random()}",
             category_id = catId,
-            category_name = category?.name ?: "Outro",
-            description = "Mock description",
+            category_name = category?.name ?: "Geral",
+            description = desc,
             status = ReportStatus.SUBMITTED,
-            latitude = 0.0,
-            longitude = 0.0,
-            address = "Mock Address",
-            anonymous = false,
-            author_name = null,
+            latitude = lat,
+            longitude = lng,
+            address = addr,
+            anonymous = isAnon,
+            author_name = if (isAnon) null else "Usuário Teste",
             created_at = getCurrentDate(),
             updated_at = getCurrentDate(),
             image_urls = if (lastMockImageUri != null) listOf(lastMockImageUri!!) else if (images.isNotEmpty()) listOf("https://images.unsplash.com/photo-1584467735815-f778f274e296?auto=format&fit=crop&w=800&q=80") else emptyList(),

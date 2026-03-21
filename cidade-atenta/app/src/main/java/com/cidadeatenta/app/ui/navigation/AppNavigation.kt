@@ -44,7 +44,7 @@ fun AppNavigation(repository: ReportRepository) {
 
         composable(Screen.Onboarding.route) {
             OnboardingScreen(onFinishOnboarding = {
-                navController.navigate(Screen.Home.route) {
+                navController.navigate(Screen.PublicMap.route) {
                     popUpTo(Screen.Onboarding.route) { inclusive = true }
                 }
             })
@@ -74,7 +74,7 @@ fun AppNavigation(repository: ReportRepository) {
                 onNavigateBack = { navController.popBackStack() },
                 onReportSuccess = { protocol ->
                     navController.navigate(Screen.ReportSuccess.createRoute(protocol)) {
-                        popUpTo(Screen.Home.route)
+                        popUpTo(Screen.PublicMap.route)
                     }
                 }
             )
@@ -88,8 +88,8 @@ fun AppNavigation(repository: ReportRepository) {
             com.cidadeatenta.app.ui.screens.report.create.ReportSuccessScreen(
                 protocol = protocol,
                 onNavigateHome = {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Home.route) { inclusive = true }
+                    navController.navigate(Screen.PublicMap.route) {
+                        popUpTo(Screen.PublicMap.route) { inclusive = true }
                     }
                 }
             )
@@ -139,7 +139,9 @@ fun AppNavigation(repository: ReportRepository) {
             )
             com.cidadeatenta.app.ui.screens.map.PublicMapScreen(
                 viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateToCreate = { navController.navigate(Screen.CreateReport.route) },
+                onNavigateToMyReports = { navController.navigate(Screen.MyReports.route) },
+                onNavigateToAdmin = { navController.navigate(Screen.AdminDashboard.route) }
             )
         }
 
