@@ -120,6 +120,7 @@ fun PublicMapScreen(
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text("Visão Geral", fontWeight = FontWeight.Bold)
                             Text("${reports.size} ocorrência(s) registrada(s) na plataforma.")
+                        }
                     }
                 }
             }

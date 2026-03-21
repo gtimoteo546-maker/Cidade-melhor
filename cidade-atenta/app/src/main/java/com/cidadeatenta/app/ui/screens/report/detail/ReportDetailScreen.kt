@@ -13,6 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
@@ -251,6 +255,12 @@ fun ReportDetailScreen(
                                 Button(
                                     onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.RESOLVED, "Problema resolvido com sucesso.") },
                                     modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
+                                ) {
+                                    Text("Finalizar e Resolver")
+                                }
+                            }
+
                             if (status == com.cidadeatenta.app.data.model.ReportStatus.IN_PROGRESS || status == com.cidadeatenta.app.data.model.ReportStatus.RESOLVED) {
                                 OutlinedButton(
                                     onClick = { 
@@ -261,7 +271,7 @@ fun ReportDetailScreen(
                                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary)
                                 ) {
-                                    Icon(androidx.compose.material.icons.filled.CameraAlt, contentDescription = null)
+                                    Icon(Icons.Default.AddAPhoto, contentDescription = null)
                                     Spacer(Modifier.width(8.dp))
                                     Text("Anexar Foto de Resolução")
                                 }

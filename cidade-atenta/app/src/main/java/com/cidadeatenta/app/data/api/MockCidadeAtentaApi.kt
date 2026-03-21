@@ -26,6 +26,11 @@ class MockCidadeAtentaApi : CidadeAtentaApi {
 
     private val myReports = mutableListOf<Report>()
     private val publicReports = mutableListOf<Report>()
+    
+    // Armazenamento temporário para a última imagem capturada no Mock
+    companion object {
+        var lastMockImageUri: String? = null
+    }
 
     init {
         // Populating some initial data
@@ -93,7 +98,7 @@ class MockCidadeAtentaApi : CidadeAtentaApi {
             author_name = null,
             created_at = getCurrentDate(),
             updated_at = getCurrentDate(),
-            image_urls = if (images.isNotEmpty()) listOf("https://dummyimage.com/600x400/000/fff&text=MockUpload") else emptyList(),
+            image_urls = if (lastMockImageUri != null) listOf(lastMockImageUri!!) else if (images.isNotEmpty()) listOf("https://images.unsplash.com/photo-1584467735815-f778f274e296?auto=format&fit=crop&w=800&q=80") else emptyList(),
             resolution_image_urls = emptyList(),
             status_history = listOf(
                 StatusHistoryItem(ReportStatus.SUBMITTED, "Enviado", getCurrentDate(), "Sua ocorrência foi registrada.")
@@ -163,8 +168,8 @@ class MockCidadeAtentaApi : CidadeAtentaApi {
     override suspend fun getMetrics(): com.cidadeatenta.app.data.model.AdminMetrics {
         delay(500)
         val total = publicReports.size
-        valByStatus = publicReports.groupBy { it.status }.mapValues { it.value.size }
-        valByCat = publicReports.groupBy { it.category_name ?: "Geral" }.mapValues { it.value.size }
+        val valByStatus = publicReports.groupBy { it.status }.mapValues { it.value.size }
+        val valByCat = publicReports.groupBy { it.category_name ?: "Geral" }.mapValues { it.value.size }
         
         return com.cidadeatenta.app.data.model.AdminMetrics(
             total = total,

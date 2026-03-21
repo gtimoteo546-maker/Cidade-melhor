@@ -24,6 +24,19 @@ class CreateReportViewModel(private val repository: ReportRepository) : ViewMode
     private val _uiState = MutableStateFlow<CreateReportState>(CreateReportState.Idle)
     val uiState: StateFlow<CreateReportState> = _uiState
 
+    fun fetchCurrentLocation(context: android.content.Context, onLocationFetched: (com.google.android.gms.maps.model.LatLng) -> Unit) {
+        val fusedLocationClient = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(context)
+        try {
+            fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                location?.let {
+                    onLocationFetched(com.google.android.gms.maps.model.LatLng(it.latitude, it.longitude))
+                }
+            }
+        } catch (e: SecurityException) {
+            // Permission not granted
+        }
+    }
+
     init {
         loadCategories()
     }
@@ -61,7 +74,7 @@ class CreateReportViewModel(private val repository: ReportRepository) : ViewMode
                 description = description,
                 latitude = latitude,
                 longitude = longitude,
-                address = "Rua automática do GPS, 123",
+                address = "Localização capturada via GPS",
                 anonymous = anonymous,
                 imageUris = uriList,
                 context = context

@@ -43,6 +43,9 @@ class ReportDetailViewModel(
                     // Fallback para o estado atual se falhar
                 }
             }
+        }
+    }
+
     fun addResolutionImage(id: String, uri: android.net.Uri, context: android.content.Context) {
         viewModelScope.launch {
             repository.addResolutionImage(id, uri, context).collect { result ->

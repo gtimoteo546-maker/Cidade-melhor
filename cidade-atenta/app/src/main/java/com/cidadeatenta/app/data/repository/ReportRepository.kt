@@ -6,6 +6,7 @@ import com.cidadeatenta.app.data.model.Report
 import com.cidadeatenta.app.data.model.StatusHistoryItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import okhttp3.MediaType.Companion.toMediaType
 import android.content.Context
 import android.net.Uri
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -106,7 +107,7 @@ class ReportRepository(private val api: CidadeAtentaApi) {
     fun addResolutionImage(reportId: String, imageUri: android.net.Uri, context: android.content.Context): Flow<Result<Report>> = flow {
         try {
             val file = com.cidadeatenta.app.utils.UriUtils.getFileFromUri(context, imageUri)
-            val requestFile = okhttp3.RequestBody.create(okhttp3.MediaType.parse("image/*"), file)
+            val requestFile = okhttp3.RequestBody.create("image/*".toMediaType(), file)
             val body = okhttp3.MultipartBody.Part.createFormData("file", file.name, requestFile)
             emit(Result.success(api.addResolutionImage(reportId, body)))
         } catch (e: Exception) {

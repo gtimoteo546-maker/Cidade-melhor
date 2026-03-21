@@ -55,6 +55,26 @@ fun CreateReportScreen(
 
     var cameraUri by remember { mutableStateOf<android.net.Uri?>(null) }
     
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture(),
+        onResult = { success -> 
+            if (success && cameraUri != null) {
+                selectedImageUri = cameraUri
+                com.cidadeatenta.app.data.api.MockCidadeAtentaApi.lastMockImageUri = cameraUri.toString()
+            }
+        }
+    )
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions[android.Manifest.permission.ACCESS_FINE_LOCATION] == true) {
+            viewModel.fetchCurrentLocation(context) { latLng ->
+                selectedLocation = latLng
+            }
+        }
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
@@ -65,15 +85,6 @@ fun CreateReportScreen(
         }
     }
 
-    val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture(),
-        onResult = { success -> 
-            if (success && cameraUri != null) {
-                selectedImageUri = cameraUri
-            }
-        }
-    )
-
     fun createCameraUri(): android.net.Uri {
         val file = java.io.File(context.cacheDir, "camera_photo_${System.currentTimeMillis()}.jpg")
         return FileProvider.getUriForFile(context, "com.cidadeatenta.app.fileprovider", file)
@@ -81,7 +92,12 @@ fun CreateReportScreen(
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
-        onResult = { uri -> selectedImageUri = uri }
+        onResult = { uri -> 
+            selectedImageUri = uri 
+            if (uri != null) {
+                com.cidadeatenta.app.data.api.MockCidadeAtentaApi.lastMockImageUri = uri.toString()
+            }
+        }
     )
 
     LaunchedEffect(uiState) {
@@ -168,7 +184,15 @@ fun CreateReportScreen(
             Row(modifier = Modifier.fillMaxWidth()) {
                 FilterChip(
                     selected = locationSelectionMode == "CURRENT",
-                    onClick = { locationSelectionMode = "CURRENT" },
+                    onClick = { 
+                        locationSelectionMode = "CURRENT"
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                android.Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    },
                     label = { Text("Local Atual (GPS)") },
                     modifier = Modifier.weight(1f).padding(end = 4.dp)
                 )
