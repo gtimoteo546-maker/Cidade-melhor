@@ -20,8 +20,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import com.cidadeatenta.app.ui.screens.report.list.StatusBadge
+import com.cidadeatenta.app.data.model.ReportStatus
+import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +42,24 @@ fun ReportDetailScreen(
     }
 
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val scrollState = rememberScrollState()
+
+    var cameraUri by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<android.net.Uri?>(null) }
+    
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture(),
+        onResult = { success -> 
+            if (success && cameraUri != null) {
+                viewModel.addResolutionImage(id, cameraUri!!, context)
+            }
+        }
+    )
+
+    fun createCameraUri(): android.net.Uri {
+        val file = File(context.cacheDir, "res_photo_${System.currentTimeMillis()}.jpg")
+        return FileProvider.getUriForFile(context, "com.cidadeatenta.app.fileprovider", file)
+    }
 
     Scaffold(
         topBar = {
@@ -140,6 +165,21 @@ fun ReportDetailScreen(
                             Divider()
                             Spacer(modifier = Modifier.height(16.dp))
 
+                            if (report.resolution_image_urls.isNotEmpty()) {
+                                Text("Foto da Resolução", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                AsyncImage(
+                                    model = report.resolution_image_urls.first(),
+                                    contentDescription = "Foto da resolução",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(200.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
+
                             Text("Histórico da Solicitação", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(16.dp))
 
@@ -167,6 +207,63 @@ fun ReportDetailScreen(
                                             color = Color.Gray
                                         )
                                     }
+                                }
+                            }
+
+                            // --- Operator Actions (MVP Admin Flow) ---
+                            Spacer(modifier = Modifier.height(24.dp))
+                            Divider()
+                            Spacer(modifier = Modifier.height(16.dp))
+                            
+                            Text("Ações de Operador (Gestão)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            
+                            val status = report.status
+                            if (status == com.cidadeatenta.app.data.model.ReportStatus.SUBMITTED) {
+                                Button(
+                                    onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.RECEIVED, "Ocorrência recebida pela central.") },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Marcar como Recebido")
+                                }
+                            }
+                            
+                            if (status == com.cidadeatenta.app.data.model.ReportStatus.RECEIVED) {
+                                Button(
+                                    onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.IN_ANALYSIS, "Iniciada análise técnica da viabilidade.") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9800))
+                                ) {
+                                    Text("Iniciar Análise")
+                                }
+                            }
+
+                            if (status == com.cidadeatenta.app.data.model.ReportStatus.IN_ANALYSIS) {
+                                Button(
+                                    onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.IN_PROGRESS, "Equipe técnica designada para o local.") },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Encaminhar para Execução")
+                                }
+                            }
+
+                            if (status == com.cidadeatenta.app.data.model.ReportStatus.IN_PROGRESS) {
+                                Button(
+                                    onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.RESOLVED, "Problema resolvido com sucesso.") },
+                                    modifier = Modifier.fillMaxWidth(),
+                            if (status == com.cidadeatenta.app.data.model.ReportStatus.IN_PROGRESS || status == com.cidadeatenta.app.data.model.ReportStatus.RESOLVED) {
+                                OutlinedButton(
+                                    onClick = { 
+                                        val uri = createCameraUri()
+                                        cameraUri = uri
+                                        cameraLauncher.launch(uri)
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary)
+                                ) {
+                                    Icon(androidx.compose.material.icons.filled.CameraAlt, contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("Anexar Foto de Resolução")
                                 }
                             }
                         }

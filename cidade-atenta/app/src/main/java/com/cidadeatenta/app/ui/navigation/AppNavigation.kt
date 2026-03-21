@@ -25,6 +25,7 @@ sealed class Screen(val route: String) {
     }
     object PublicMap : Screen("public_map")
     object Settings : Screen("settings")
+    object AdminDashboard : Screen("admin_dashboard")
 }
 
 @Composable
@@ -55,7 +56,8 @@ fun AppNavigation(repository: ReportRepository) {
                 onNavigateToCreate = { navController.navigate(Screen.CreateReport.route) },
                 onNavigateToMyReports = { navController.navigate(Screen.MyReports.route) },
                 onNavigateToMap = { navController.navigate(Screen.PublicMap.route) },
-                onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
+                onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
+                onNavigateToAdmin = { navController.navigate(Screen.AdminDashboard.route) }
             )
         }
 
@@ -143,6 +145,20 @@ fun AppNavigation(repository: ReportRepository) {
 
         composable(Screen.Settings.route) {
             com.cidadeatenta.app.ui.screens.settings.SettingsScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.AdminDashboard.route) {
+            val viewModel = androidx.lifecycle.viewmodel.compose.viewModel<com.cidadeatenta.app.ui.screens.admin.dashboard.DashboardViewModel>(
+                factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+                    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                        return com.cidadeatenta.app.ui.screens.admin.dashboard.DashboardViewModel(repository) as T
+                    }
+                }
+            )
+            com.cidadeatenta.app.ui.screens.admin.dashboard.DashboardScreen(
+                viewModel = viewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 
 sealed class PublicMapState {
     object Loading : PublicMapState()
-    data class Success(val reports: List<Report>) : PublicMapState()
+    data class Success(val reports: List<com.cidadeatenta.app.data.model.PublicMapReport>) : PublicMapState()
     data class Error(val message: String) : PublicMapState()
 }
 

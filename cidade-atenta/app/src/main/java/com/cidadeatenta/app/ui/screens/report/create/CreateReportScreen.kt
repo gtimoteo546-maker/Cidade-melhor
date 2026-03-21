@@ -13,6 +13,18 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.core.content.FileProvider
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.rememberCameraPositionState
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,7 +47,42 @@ fun CreateReportScreen(
     var selectedCategoryId by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var isAnonymous by remember { mutableStateOf(false) }
-    var hasMockImage by remember { mutableStateOf(false) }
+    var selectedImageUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    val context = LocalContext.current
+
+    var locationSelectionMode by remember { mutableStateOf("CURRENT") }
+    var selectedLocation by remember { mutableStateOf(LatLng(-23.550520, -46.633308)) }
+
+    var cameraUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted && cameraUri != null) {
+            cameraLauncher.launch(cameraUri!!)
+        } else {
+            // Mostrar erro de permissão (opcional)
+        }
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture(),
+        onResult = { success -> 
+            if (success && cameraUri != null) {
+                selectedImageUri = cameraUri
+            }
+        }
+    )
+
+    fun createCameraUri(): android.net.Uri {
+        val file = java.io.File(context.cacheDir, "camera_photo_${System.currentTimeMillis()}.jpg")
+        return FileProvider.getUriForFile(context, "com.cidadeatenta.app.fileprovider", file)
+    }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+        onResult = { uri -> selectedImageUri = uri }
+    )
 
     LaunchedEffect(uiState) {
         if (uiState is CreateReportState.Success) {
@@ -78,19 +125,36 @@ fun CreateReportScreen(
                 MockImageButton(
                     icon = Icons.Default.CameraAlt,
                     text = "Tirar Foto",
-                    onClick = { hasMockImage = true },
-                    selected = hasMockImage
+                    onClick = { 
+                        val uri = createCameraUri()
+                        cameraUri = uri
+                        
+                        // Check for Camera Permission
+                        val permission = android.Manifest.permission.CAMERA
+                        val isPermissionGranted = context.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        
+                        if (isPermissionGranted) {
+                            cameraLauncher.launch(uri)
+                        } else {
+                            permissionLauncher.launch(permission)
+                        }
+                    },
+                    selected = selectedImageUri != null && selectedImageUri == cameraUri
                 )
                 MockImageButton(
                     icon = Icons.Default.Image,
                     text = "Galeria",
-                    onClick = { hasMockImage = true },
-                    selected = hasMockImage
+                    onClick = { 
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        ) 
+                    },
+                    selected = selectedImageUri != null
                 )
             }
-            if (hasMockImage) {
+            if (selectedImageUri != null) {
                 Text(
-                    text = "Imagem adicionada com sucesso!",
+                    text = "Imagem selecionada com sucesso!",
                     color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -98,14 +162,46 @@ fun CreateReportScreen(
 
             Divider()
 
-            // Location Section (Mock)
+            // Location Section
             Text("Localização", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(8.dp))
-                Column {
-                    Text("Rua automática do GPS, 123", fontWeight = FontWeight.Medium)
-                    Text("Ponto ajustado pelo GPS de alta precisão", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            
+            Row(modifier = Modifier.fillMaxWidth()) {
+                FilterChip(
+                    selected = locationSelectionMode == "CURRENT",
+                    onClick = { locationSelectionMode = "CURRENT" },
+                    label = { Text("Local Atual (GPS)") },
+                    modifier = Modifier.weight(1f).padding(end = 4.dp)
+                )
+                FilterChip(
+                    selected = locationSelectionMode == "MAP",
+                    onClick = { locationSelectionMode = "MAP" },
+                    label = { Text("Pino no Mapa") },
+                    modifier = Modifier.weight(1f).padding(start = 4.dp)
+                )
+            }
+            
+            if (locationSelectionMode == "MAP") {
+                val cameraPositionState = rememberCameraPositionState {
+                    position = CameraPosition.fromLatLngZoom(selectedLocation, 15f)
+                }
+                Box(modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(8.dp))) {
+                    GoogleMap(
+                        modifier = Modifier.fillMaxSize(),
+                        cameraPositionState = cameraPositionState,
+                        onMapClick = { latLng -> selectedLocation = latLng }
+                    ) {
+                        Marker(state = MarkerState(position = selectedLocation))
+                    }
+                }
+                Text("Toque no mapa para alterar a localização.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text("Sua localização será coletada (Simulação)", fontWeight = FontWeight.Medium)
+                        Text("Ponto ajustado pelo GPS de alta precisão", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    }
                 }
             }
 
@@ -173,7 +269,15 @@ fun CreateReportScreen(
             CidaButton(
                 text = if (uiState is CreateReportState.Loading) "Enviando..." else "Enviar Ocorrência",
                 onClick = {
-                    viewModel.submitReport(selectedCategoryId, description, isAnonymous, hasMockImage)
+                    viewModel.submitReport(
+                        categoryId = selectedCategoryId, 
+                        description = description, 
+                        anonymous = isAnonymous, 
+                        latitude = selectedLocation.latitude,
+                        longitude = selectedLocation.longitude,
+                        imageUri = selectedImageUri,
+                        context = context
+                    )
                 },
                 enabled = uiState !is CreateReportState.Loading
             )

@@ -33,4 +33,25 @@ class ReportDetailViewModel(
             }
         }
     }
+
+    fun updateStatus(id: String, newStatus: String, note: String) {
+        viewModelScope.launch {
+            repository.updateReportStatus(id, newStatus, note).collect { result ->
+                result.onSuccess { report ->
+                    _uiState.value = ReportDetailState.Success(report)
+                }.onFailure {
+                    // Fallback para o estado atual se falhar
+                }
+            }
+    fun addResolutionImage(id: String, uri: android.net.Uri, context: android.content.Context) {
+        viewModelScope.launch {
+            repository.addResolutionImage(id, uri, context).collect { result ->
+                result.onSuccess { report ->
+                    _uiState.value = ReportDetailState.Success(report)
+                }.onFailure {
+                    // Tratar erro
+                }
+            }
+        }
+    }
 }

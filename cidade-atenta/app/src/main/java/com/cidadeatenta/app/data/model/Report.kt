@@ -11,6 +11,7 @@ data class Report(
     val longitude: Double,
     val address: String?,
     val anonymous: Boolean,
+    val author_name: String?,
     val created_at: String,
     val updated_at: String,
     val image_urls: List<String>,

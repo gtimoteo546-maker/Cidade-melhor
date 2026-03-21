@@ -42,28 +42,29 @@ class CreateReportViewModel(private val repository: ReportRepository) : ViewMode
         categoryId: String,
         description: String,
         anonymous: Boolean,
-        hasImage: Boolean // Mock for attached image
+        latitude: Double,
+        longitude: Double,
+        imageUri: android.net.Uri?,
+        context: android.content.Context
     ) {
-        if (description.isBlank() || categoryId.isBlank()) {
-            _uiState.value = CreateReportState.Error("Preencha todos os campos obrigatórios.")
+        if (categoryId.isBlank()) {
+            _uiState.value = CreateReportState.Error("A categoria é obrigatória.")
             return
         }
 
         _uiState.value = CreateReportState.Loading
         viewModelScope.launch {
-            // Mocking GPS Location
-            val lat = -23.550520
-            val lng = -46.633308
-            val images = if (hasImage) listOf("https://dummyimage.com/600x400/000/fff&text=Evidencia") else emptyList()
+            val uriList = if (imageUri != null) listOf(imageUri) else emptyList()
 
             repository.createReport(
                 categoryId = categoryId,
                 description = description,
-                latitude = lat,
-                longitude = lng,
+                latitude = latitude,
+                longitude = longitude,
                 address = "Rua automática do GPS, 123",
                 anonymous = anonymous,
-                imageUrls = images
+                imageUris = uriList,
+                context = context
             ).collect { result ->
                 result.onSuccess { report ->
                     _uiState.value = CreateReportState.Success(report)

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.AddAlert
 import androidx.compose.material.icons.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,6 +29,7 @@ fun HomeScreen(
     onNavigateToMyReports: () -> Unit,
     onNavigateToMap: () -> Unit,
     onNavigateToSettings: () -> Unit,
+    onNavigateToAdmin: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -85,6 +87,14 @@ fun HomeScreen(
                         title = "Configurações",
                         icon = Icons.Default.Settings,
                         onClick = onNavigateToSettings
+                    )
+                }
+                item {
+                    HomeShortcutCard(
+                        title = "Administrativo",
+                        icon = Icons.Default.Dashboard,
+                        onClick = onNavigateToAdmin,
+                        isPrimary = false
                     )
                 }
             }
