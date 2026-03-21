@@ -226,9 +226,10 @@ fun ReportDetailScreen(
                             if (status == com.cidadeatenta.app.data.model.ReportStatus.SUBMITTED) {
                                 Button(
                                     onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.RECEIVED, "Ocorrência recebida pela central.") },
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Marcar como Recebido")
+                                    Text("Confirmar Recebimento")
                                 }
                             }
                             
@@ -236,28 +237,31 @@ fun ReportDetailScreen(
                                 Button(
                                     onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.IN_ANALYSIS, "Iniciada análise técnica da viabilidade.") },
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9800))
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9800)),
+                                    shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Iniciar Análise")
+                                    Text("Iniciar Análise Técnica")
                                 }
                             }
 
                             if (status == com.cidadeatenta.app.data.model.ReportStatus.IN_ANALYSIS) {
                                 Button(
                                     onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.IN_PROGRESS, "Equipe técnica designada para o local.") },
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Encaminhar para Execução")
+                                    Text("Iniciar Reparo / Ação")
                                 }
                             }
 
                             if (status == com.cidadeatenta.app.data.model.ReportStatus.IN_PROGRESS) {
                                 Button(
-                                    onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.RESOLVED, "Problema resolvido com sucesso.") },
+                                    onClick = { viewModel.updateStatus(report.id, com.cidadeatenta.app.data.model.ReportStatus.RESOLVED, "Ocorrência resolvida e concluída.") },
                                     modifier = Modifier.fillMaxWidth(),
-                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
+                                    shape = RoundedCornerShape(12.dp)
                                 ) {
-                                    Text("Finalizar e Resolver")
+                                    Text("Concluir e Resolver")
                                 }
                             }
 

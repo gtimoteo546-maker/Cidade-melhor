@@ -136,18 +136,13 @@ fun ReportItemCard(report: Report, onClick: () -> Unit) {
 
 @Composable
 fun StatusBadge(status: String) {
-    val (color, text) = when (status) {
-        ReportStatus.SUBMITTED -> MaterialTheme.colorScheme.secondary to "Enviado"
-        ReportStatus.RECEIVED -> MaterialTheme.colorScheme.primary to "Recebido"
-        ReportStatus.IN_ANALYSIS -> Color(0xFFFF9800) to "Em análise"
-        ReportStatus.IN_PROGRESS -> MaterialTheme.colorScheme.primary to "Em andamento"
-        ReportStatus.RESOLVED -> MaterialTheme.colorScheme.tertiary to "Resolvido"
-        else -> Color.Gray to status
-    }
+    val color = com.cidadeatenta.app.utils.StatusUtils.getColor(status)
+    val text = com.cidadeatenta.app.utils.StatusUtils.getLabel(status)
 
     Surface(
         color = color.copy(alpha = 0.15f),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.3f))
     ) {
         Text(
             text = text,
