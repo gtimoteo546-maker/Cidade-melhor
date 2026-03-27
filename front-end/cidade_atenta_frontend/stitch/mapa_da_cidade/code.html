@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary-fixed-variant": "#004493",
+              "background": "#f7f9ff",
+              "on-secondary-fixed-variant": "#614000",
+              "secondary-container": "#fdaf0a",
+              "tertiary": "#006b4c",
+              "surface-container-high": "#e5e8ee",
+              "surface-tint": "#005bc0",
+              "on-secondary-container": "#694600",
+              "secondary": "#805600",
+              "on-tertiary": "#ffffff",
+              "error-container": "#ffdad6",
+              "on-tertiary-fixed": "#002115",
+              "surface-dim": "#d7dae0",
+              "secondary-fixed": "#ffddb0",
+              "on-surface": "#181c20",
+              "primary": "#005bbf",
+              "on-error": "#ffffff",
+              "surface-bright": "#f7f9ff",
+              "primary-fixed-dim": "#adc7ff",
+              "secondary-fixed-dim": "#ffba45",
+              "on-primary-fixed": "#001a41",
+              "inverse-primary": "#adc7ff",
+              "inverse-surface": "#2d3135",
+              "on-background": "#181c20",
+              "on-error-container": "#93000a",
+              "primary-fixed": "#d8e2ff",
+              "error": "#ba1a1a",
+              "surface-container": "#ebeef4",
+              "surface-container-low": "#f1f4fa",
+              "surface-variant": "#dfe3e8",
+              "outline-variant": "#c1c6d6",
+              "on-primary": "#ffffff",
+              "inverse-on-surface": "#eef1f7",
+              "on-secondary-fixed": "#281800",
+              "tertiary-fixed": "#70fbc4",
+              "on-secondary": "#ffffff",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-container": "#ffffff",
+              "on-tertiary-fixed-variant": "#005139",
+              "surface-container-highest": "#dfe3e8",
+              "tertiary-fixed-dim": "#50dea9",
+              "primary-container": "#1a73e8",
+              "outline": "#727785",
+              "tertiary-container": "#008761",
+              "on-surface-variant": "#414754",
+              "on-primary-container": "#ffffff",
+              "surface": "#f7f9ff"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .map-mesh {
+            background-color: #e5e7eb;
+            background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface font-body text-on-surface overflow-hidden">
+<!-- Top Navigation Anchor (Shared Component: TopAppBar) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 py-4 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-b-2xl shadow-[0_8px_24px_0_rgba(0,0,0,0.06)]">
+<div class="flex items-center gap-4">
+<button class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-blue-700 dark:text-blue-400">menu</span>
+</button>
+<h1 class="font-manrope font-extrabold text-xl tracking-tight text-blue-700 dark:text-blue-400">Cidade Atenta</h1>
+</div>
+<div class="flex items-center gap-3">
+<div class="hidden md:flex items-center gap-1 px-3 py-1 bg-tertiary/10 text-tertiary rounded-full">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="text-xs font-bold uppercase tracking-wider">Sistema Ativo</span>
+</div>
+<img alt="User profile avatar" class="w-10 h-10 rounded-full border-2 border-white shadow-sm object-cover" data-alt="Close-up professional portrait of a friendly man with short hair in a bright office setting with soft natural light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZTH-UY26_aVU5qTjetCckv10PLLvTKMzrWpEgDS10zYysvonKSELsooaM5CwT4-qTvMRXYOvXGwW8DIQkdtVMhQqgDv1HzcDQo7o4crs1vBFT5Mn2lYMmJ0Y7XcXurqSlRmMboDHnyAYdoUeDXlVcPG-mVEbvaoxqvU4OisGCo5yEQF0rn1_Kz-_5jeXzU3tYSwZLpTupqRD1VEguBh28nqARf72F4EM4wCwNbcP9oBsC3hfyv9sM3QcjFXX79taduHWX-3Ca"/>
+</div>
+</header>
+<!-- Main Map Canvas -->
+<main class="relative w-full h-screen pt-16 pb-24">
+<!-- Background Map Image -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="Detailed aerial map view of a modern urban city grid with streets, parks, and buildings in soft daylight" data-location="São Paulo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHhV1KHy6rFeBEXOAccgNTvqaYnk-Uum5M3HxjeG8tkshHOBcWRljHwzpOzuKahK1nzrUNIDoaBtPt5XtZvywJc-YhArGB7M8L0b13rtr5TAOnaRVDKL0ncV4bYmH9JXgfy1BS9cZkORJ8EcabFV1lBwDWxvf3QM5YmEGzgCJjDsfF6nO5vy7k1uygPU3D9iKRU5KNQ4Wc5v64N2S19BSR3GUXdlAYacrYl-NwsNoDs3mMtunmd99ZDLwNxsfa70HgFVnBjND5"/>
+<!-- Map Overlay for tonal layering -->
+<div class="absolute inset-0 bg-primary/5 pointer-events-none"></div>
+</div>
+<!-- Search & Filter Cluster -->
+<div class="absolute top-24 left-1/2 -translate-x-1/2 w-full max-w-2xl px-4 z-20 flex flex-col gap-4">
+<!-- Search Bar (Google Maps Style) -->
+<div class="flex items-center bg-surface-container-lowest shadow-[0_8px_32px_0_rgba(0,0,0,0.08)] rounded-full px-5 py-3 gap-3 group focus-within:ring-2 ring-primary/20 transition-all">
+<span class="material-symbols-outlined text-outline">search</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-on-surface placeholder:text-outline-variant font-medium" placeholder="Buscar ocorrências ou endereços..." type="text"/>
+<div class="w-px h-6 bg-outline-variant"></div>
+<button class="text-primary font-semibold px-2 hover:bg-primary/5 rounded-lg transition-colors">Filtros</button>
+</div>
+<!-- Horizontal Categories Filter -->
+<div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+<button class="flex items-center gap-2 bg-surface-container-lowest text-on-surface-variant px-5 py-2.5 rounded-full shadow-sm hover:bg-surface-bright transition-all whitespace-nowrap border border-outline-variant/10">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">security</span>
+<span class="text-sm font-semibold tracking-wide">Segurança</span>
+</button>
+<button class="flex items-center gap-2 bg-surface-container-lowest text-on-surface-variant px-5 py-2.5 rounded-full shadow-sm hover:bg-surface-bright transition-all whitespace-nowrap border border-outline-variant/10">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">traffic</span>
+<span class="text-sm font-semibold tracking-wide">Trânsito</span>
+</button>
+<button class="flex items-center gap-2 bg-surface-container-lowest text-on-surface-variant px-5 py-2.5 rounded-full shadow-sm hover:bg-surface-bright transition-all whitespace-nowrap border border-outline-variant/10">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+<span class="text-sm font-semibold tracking-wide">Iluminação</span>
+</button>
+<button class="flex items-center gap-2 bg-surface-container-lowest text-on-surface-variant px-5 py-2.5 rounded-full shadow-sm hover:bg-surface-bright transition-all whitespace-nowrap border border-outline-variant/10">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">delete</span>
+<span class="text-sm font-semibold tracking-wide">Limpeza</span>
+</button>
+</div>
+</div>
+<!-- Floating Map Markers (Simulated) -->
+<div class="absolute inset-0 pointer-events-none z-10">
+<!-- Marker 1: Urgent Security -->
+<div class="absolute top-[40%] left-[30%] pointer-events-auto">
+<div class="relative group cursor-pointer">
+<div class="w-10 h-10 bg-error-container text-error rounded-full flex items-center justify-center shadow-lg border-2 border-white scale-100 hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<!-- Tooltip Card -->
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-48 bg-surface-container-lowest p-3 rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+<p class="text-xs font-bold text-error mb-1 uppercase tracking-tighter">Urgente</p>
+<p class="text-sm font-bold text-on-surface leading-tight">Assalto Reportado</p>
+<p class="text-[10px] text-outline mt-1">há 5 minutos • Rua Augusta</p>
+</div>
+<!-- Pulse effect for active alerts -->
+<div class="absolute inset-0 bg-error rounded-full animate-ping opacity-20 -z-10"></div>
+</div>
+</div>
+<!-- Marker 2: Traffic -->
+<div class="absolute top-[55%] left-[65%] pointer-events-auto">
+<div class="relative group cursor-pointer">
+<div class="w-10 h-10 bg-secondary-container text-on-secondary-container rounded-full flex items-center justify-center shadow-lg border-2 border-white hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">traffic</span>
+</div>
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-48 bg-surface-container-lowest p-3 rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+<p class="text-xs font-bold text-secondary mb-1 uppercase tracking-tighter">Em Progresso</p>
+<p class="text-sm font-bold text-on-surface leading-tight">Semáforo Quebrado</p>
+<p class="text-[10px] text-outline mt-1">há 1h • Av. Paulista</p>
+</div>
+</div>
+</div>
+<!-- Marker 3: Resolved Trash -->
+<div class="absolute top-[30%] left-[60%] pointer-events-auto">
+<div class="relative group cursor-pointer">
+<div class="w-8 h-8 bg-tertiary-container text-on-tertiary rounded-full flex items-center justify-center shadow-lg border-2 border-white hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-48 bg-surface-container-lowest p-3 rounded-xl shadow-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+<p class="text-xs font-bold text-tertiary mb-1 uppercase tracking-tighter">Resolvido</p>
+<p class="text-sm font-bold text-on-surface leading-tight">Limpeza Concluída</p>
+<p class="text-[10px] text-outline mt-1">Concluído hoje às 08:30</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Action Button (FAB) -->
+<div class="fixed bottom-28 right-6 z-40">
+<button class="w-16 h-16 bg-gradient-to-br from-primary to-primary-container text-on-primary-container rounded-full shadow-[0_12px_32px_rgba(26,115,232,0.4)] flex items-center justify-center scale-100 active:scale-90 transition-transform hover:shadow-[0_16px_40px_rgba(26,115,232,0.6)] group">
+<span class="material-symbols-outlined text-4xl font-bold">add</span>
+<!-- Label that expands on hover for desktop -->
+<span class="absolute right-full mr-4 bg-on-surface text-surface px-4 py-2 rounded-xl text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-xl pointer-events-none">Novo Reporte</span>
+</button>
+</div>
+<!-- Quick Info Overlay (Bento Style) -->
+<div class="absolute bottom-28 left-6 hidden lg:flex flex-col gap-4 w-72 z-30 pointer-events-none">
+<div class="bg-surface-container-lowest/90 backdrop-blur-md p-4 rounded-3xl shadow-xl pointer-events-auto border border-white/20">
+<h3 class="font-manrope font-extrabold text-on-surface mb-3 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                    Sua Região Hoje
+                </h3>
+<div class="grid grid-cols-2 gap-2">
+<div class="bg-primary/5 p-3 rounded-2xl">
+<p class="text-2xl font-black text-primary">12</p>
+<p class="text-[10px] font-bold text-primary/70 uppercase">Ativas</p>
+</div>
+<div class="bg-tertiary/5 p-3 rounded-2xl">
+<p class="text-2xl font-black text-tertiary">48</p>
+<p class="text-[10px] font-bold text-tertiary/70 uppercase">Resolvidas</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Anchor (Shared Component: BottomNavBar) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-t-[24px] shadow-[0_-8px_24px_0_rgba(0,0,0,0.06)]">
+<!-- Active Item: Map -->
+<div class="flex flex-col items-center justify-center bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 rounded-2xl px-5 py-2 animate-pulse-subtle">
+<span class="material-symbols-outlined text-blue-600 dark:text-blue-400" style="font-variation-settings: 'FILL' 1;">map</span>
+<span class="font-inter text-[11px] font-medium tracking-wide">Map</span>
+</div>
+<!-- Inactive Item: Reports -->
+<div class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 px-5 py-2 hover:text-blue-600 dark:hover:text-blue-300 transition-colors">
+<span class="material-symbols-outlined">description</span>
+<span class="font-inter text-[11px] font-medium tracking-wide">Reports</span>
+</div>
+<!-- Inactive Item: Profile -->
+<div class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 px-5 py-2 hover:text-blue-600 dark:hover:text-blue-300 transition-colors">
+<span class="material-symbols-outlined">person</span>
+<span class="font-inter text-[11px] font-medium tracking-wide">Profile</span>
+</div>
+</nav>
+</body></html>

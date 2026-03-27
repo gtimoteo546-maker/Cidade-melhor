@@ -4,7 +4,7 @@ FastAPI application entrypoint.
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from app.api.v1 import categories, reports, admin
+from app.api.v1 import categories, reports, admin, auth, users
 from app.core.config import settings
 from app.core.exceptions import AppError
 
@@ -36,6 +36,8 @@ PREFIX = "/api/v1"
 app.include_router(categories.router, prefix=PREFIX)
 app.include_router(reports.router, prefix=PREFIX)
 app.include_router(admin.router, prefix=PREFIX)
+app.include_router(auth.router, prefix=PREFIX)
+app.include_router(users.router, prefix=PREFIX)
 
 
 @app.get("/", include_in_schema=False)

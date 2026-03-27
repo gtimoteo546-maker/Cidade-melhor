@@ -106,7 +106,10 @@ fun AppNavigation(repository: ReportRepository) {
             com.cidadeatenta.app.ui.screens.report.list.MyReportsScreen(
                 viewModel = viewModel,
                 onNavigateBack = { navController.popBackStack() },
-                onNavigateToDetail = { id -> navController.navigate(Screen.ReportDetail.createRoute(id)) }
+                onNavigateToDetail = { id -> navController.navigate(Screen.ReportDetail.createRoute(id)) },
+                onNavigateToHome = { navController.navigate(Screen.PublicMap.route) { popUpTo(Screen.PublicMap.route) { inclusive = true } } },
+                onNavigateToCreate = { navController.navigate(Screen.CreateReport.route) },
+                onNavigateToAdmin = { navController.navigate(Screen.AdminDashboard.route) }
             )
         }
 
@@ -161,7 +164,11 @@ fun AppNavigation(repository: ReportRepository) {
             )
             com.cidadeatenta.app.ui.screens.admin.dashboard.DashboardScreen(
                 viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToHome = { navController.navigate(Screen.PublicMap.route) { popUpTo(Screen.PublicMap.route) { inclusive = true } } },
+                onNavigateToReports = { navController.navigate(Screen.MyReports.route) },
+                onNavigateToCreate = { navController.navigate(Screen.CreateReport.route) },
+                onNavigateToProfile = { /* Perfil */ }
             )
         }
     }

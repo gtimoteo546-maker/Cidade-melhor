@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html class="light" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-primary-fixed-variant": "#004493",
+              "background": "#f7f9ff",
+              "on-secondary-fixed-variant": "#614000",
+              "secondary-container": "#fdaf0a",
+              "tertiary": "#006b4c",
+              "surface-container-high": "#e5e8ee",
+              "surface-tint": "#005bc0",
+              "on-secondary-container": "#694600",
+              "secondary": "#805600",
+              "on-tertiary": "#ffffff",
+              "error-container": "#ffdad6",
+              "on-tertiary-fixed": "#002115",
+              "surface-dim": "#d7dae0",
+              "secondary-fixed": "#ffddb0",
+              "on-surface": "#181c20",
+              "primary": "#005bbf",
+              "on-error": "#ffffff",
+              "surface-bright": "#f7f9ff",
+              "primary-fixed-dim": "#adc7ff",
+              "secondary-fixed-dim": "#ffba45",
+              "on-primary-fixed": "#001a41",
+              "inverse-primary": "#adc7ff",
+              "inverse-surface": "#2d3135",
+              "on-background": "#181c20",
+              "on-error-container": "#93000a",
+              "primary-fixed": "#d8e2ff",
+              "error": "#ba1a1a",
+              "surface-container": "#ebeef4",
+              "surface-container-low": "#f1f4fa",
+              "surface-variant": "#dfe3e8",
+              "outline-variant": "#c1c6d6",
+              "on-primary": "#ffffff",
+              "inverse-on-surface": "#eef1f7",
+              "on-secondary-fixed": "#281800",
+              "tertiary-fixed": "#70fbc4",
+              "on-secondary": "#ffffff",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-container": "#ffffff",
+              "on-tertiary-fixed-variant": "#005139",
+              "surface-container-highest": "#dfe3e8",
+              "tertiary-fixed-dim": "#50dea9",
+              "primary-container": "#1a73e8",
+              "outline": "#727785",
+              "tertiary-container": "#008761",
+              "on-surface-variant": "#414754",
+              "on-primary-container": "#ffffff",
+              "surface": "#f7f9ff"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .tonal-layering {
+            background: linear-gradient(180deg, rgba(247, 249, 255, 0) 0%, rgba(241, 244, 250, 1) 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background font-body text-on-surface antialiased pb-32">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 py-4 bg-white/70 backdrop-blur-xl rounded-b-2xl shadow-[0_8px_24px_0_rgba(0,0,0,0.06)]">
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-blue-50 transition-colors scale-95 active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-blue-700">arrow_back</span>
+</button>
+<h1 class="font-headline font-bold text-lg tracking-tight text-blue-700">Detalhes da Ocorrência</h1>
+</div>
+<div class="flex items-center">
+<div class="w-10 h-10 rounded-full overflow-hidden bg-surface-container-high border-2 border-white shadow-sm">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Close-up portrait of a friendly professional man in a modern office setting with warm natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDI_IPtZt2E1VtfORBkPnZs9VhnOBlcisu2u8S9tZmHsEMxOMqce8Ai1MSkRXJH3WvlihGbI44Exr0lpIcO6V9ViyVhDWcXgIOeGmHkLnwfnxEHapz9h9RWQOObA7FDX7kAyyhBA_aMy4W1efpMUWu-aMvse25CaQaa-XrzIoEZifwCg7ilX9bM7iigVsNG8_rKi-2Hx71r1uT4YhhE9ocpHzMH8dJN_Fh8LxTqU6EFjRkWgZ5XH4AMOJHU3JtYjg2aYAUve17E"/>
+</div>
+</div>
+</header>
+<main class="mt-20 px-4 md:max-w-4xl md:mx-auto">
+<!-- Hero Image Section -->
+<div class="relative w-full h-[320px] rounded-[32px] overflow-hidden shadow-lg group">
+<img alt="Ocorrência" class="w-full h-full object-cover" data-alt="A large pothole in the middle of a paved city street with yellow hazard tape and urban buildings in the background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0gAJEd1ivrrC0TLasOdi4vyi4eGuR-V-9JnK5W0mc-mo-0vCU6KjVaYJwFL4ZDLa44nqIgIzx6mU0geeehmOQIIfzsyF44pKEdcOqcbjSnZyxgMotsK2Z0jfawBTH5g9gWwkrOjQs0LA5w0SKxZKBDlPhbLXKe7LPAkCyR0V7OPTybzSaxS6OJtNDxiefJKlc9SUyKvBPtVKd8T9umqD2dDQX6AKCGfpoyeTbT9N9pSPdy5_9LODPfL8TGBQjoV24kvDksvvX"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+<!-- Status Badge Floating -->
+<div class="absolute top-6 right-6">
+<span class="px-4 py-2 rounded-full bg-secondary-container text-on-secondary-container font-headline font-bold text-sm shadow-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">warning</span>
+                    Pendente
+                </span>
+</div>
+</div>
+<!-- Content Card Bento Layout -->
+<div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Main Info Column -->
+<div class="md:col-span-2 space-y-6">
+<!-- Description Card -->
+<section class="bg-surface-container-lowest p-8 rounded-[28px] shadow-sm border border-outline-variant/10">
+<div class="flex items-center gap-3 mb-4 text-on-surface-variant">
+<span class="material-symbols-outlined">event</span>
+<span class="text-label-sm font-medium">Relatado em 24 de Outubro, 2023</span>
+</div>
+<h2 class="font-headline font-extrabold text-2xl mb-4 text-on-surface tracking-tight">Buraco na Via Principal</h2>
+<p class="text-on-surface-variant leading-relaxed text-body-md">
+                        O asfalto cedeu na altura do número 450, criando um buraco profundo que está colocando em risco os motoristas e ciclistas. A cratera acumula água da chuva e dificulta a visibilidade à noite.
+                    </p>
+<div class="mt-8 pt-8 border-t border-surface-container-high flex items-center justify-between">
+<div class="flex items-center gap-6">
+<button class="flex items-center gap-2 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-error transition-colors" style="font-variation-settings: 'FILL' 0;">favorite</span>
+<span class="font-bold text-on-surface-variant">124</span>
+</button>
+<button class="flex items-center gap-2 group">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors">chat_bubble</span>
+<span class="font-bold text-on-surface-variant">12</span>
+</button>
+</div>
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container-low rounded-xl text-primary font-bold hover:bg-primary-fixed transition-colors">
+<span class="material-symbols-outlined">share</span>
+                            Compartilhar
+                        </button>
+</div>
+</section>
+<!-- Comments Section -->
+<section class="space-y-4">
+<h3 class="font-headline font-bold text-xl px-2">Atualizações e Comentários</h3>
+<div class="bg-surface-container-low p-6 rounded-[24px] flex gap-4">
+<div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-blue-700">location_city</span>
+</div>
+<div>
+<div class="flex items-center gap-2 mb-1">
+<span class="font-bold text-on-surface">Secretaria de Obras</span>
+<span class="px-2 py-0.5 rounded-md bg-primary-container text-[10px] text-white font-bold uppercase tracking-wider">Oficial</span>
+</div>
+<p class="text-sm text-on-surface-variant">Recebemos sua denúncia. Uma equipe técnica será enviada ao local em até 48h para avaliação estrutural.</p>
+<span class="text-[10px] text-slate-400 mt-2 block">Há 2 horas</span>
+</div>
+</div>
+</section>
+</div>
+<!-- Sidebar Info Column -->
+<div class="md:col-span-1 space-y-6">
+<!-- Location Card -->
+<div class="bg-surface-container-lowest p-6 rounded-[28px] shadow-sm border border-outline-variant/10 overflow-hidden">
+<h3 class="font-headline font-bold mb-4 text-on-surface">Localização</h3>
+<div class="h-40 w-full rounded-2xl bg-surface-container-high mb-4 relative overflow-hidden">
+<img alt="Map location" class="w-full h-full object-cover" data-alt="Detailed top-down map view showing urban streets, blocks, and green spaces in a clean minimalist digital cartography style" data-location="Curitiba, Brazil" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5WpKmX-Hps3l-0qOrZVqJykGvUGBrU8Fm9XWxKv81DxC44-FTeuD8oB3AgCse_9tpM6rA1mp1hikN3q-xdNiv7aZuwYTCOE1jgqfmpnfRd4-I8vSosQY67j9Ab-39DTvNJpsZow7VEpaz9xzwC2kM6q7dL1lnX-kjFuPe2qjpQ3HrOJZ00-ehhlJyXFQ-HPokLQZpk8kRM4GqP_XwoL1_DC_zzztN2xJW8nvgdGPorqyJhiHjP0CutT0cP8ZhTSxN-5R-pWrj"/>
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-error text-4xl" style="font-variation-settings: 'FILL' 1;">location_on</span>
+</div>
+</div>
+<p class="text-sm font-semibold text-on-surface">Av. Sete de Setembro, 1200</p>
+<p class="text-xs text-on-surface-variant">Centro, Curitiba - PR</p>
+</div>
+<!-- Citizen Info -->
+<div class="bg-surface-container-lowest p-6 rounded-[28px] shadow-sm border border-outline-variant/10">
+<h3 class="font-headline font-bold mb-4 text-on-surface">Relatado por</h3>
+<div class="flex items-center gap-3">
+<img alt="User avatar" class="w-12 h-12 rounded-full object-cover" data-alt="Portrait of a smiling young adult man with dark hair against a soft urban background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKBCsgCqDMRp4mhWEuCHoI8SB0v36PBRuHnQm8ZBpyyHat8rHdoR91MACOwVlYSDPcvxLr-_9VffvR1HZK6TBR17PVJLOJnoE_jILBp11Wa1e_tZ6ndIz6IfgBx2XkZHQr5AMSoBOYYUEIfjaoN-cDRghz1LwSqH7bshUpdDC6dqNrwAJhnWv0ZqgnsgPnz3VY9dkcPj8gJqt62jLQ5XCNxLkJL50HkWpAcg1ImZoSYKaBsClop_m_pwWQeaPPGxSAK00a8pYP"/>
+<div>
+<p class="font-bold text-on-surface">Ricardo Silva</p>
+<p class="text-xs text-on-surface-variant">Morador Verificado</p>
+</div>
+</div>
+<div class="mt-4 flex gap-2">
+<span class="px-3 py-1 bg-tertiary/10 text-tertiary text-[10px] font-bold rounded-full">15 Ocorrências</span>
+<span class="px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full">Engajado</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/70 backdrop-blur-xl rounded-t-[24px] shadow-[0_-8px_24px_0_rgba(0,0,0,0.06)]">
+<a class="flex flex-col items-center justify-center text-slate-500 hover:text-blue-600 px-5 py-2" href="#">
+<span class="material-symbols-outlined mb-1">map</span>
+<span class="font-label text-[11px] font-medium tracking-wide">Map</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-blue-100 text-blue-700 rounded-2xl px-5 py-2" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">description</span>
+<span class="font-label text-[11px] font-medium tracking-wide">Reports</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-500 hover:text-blue-600 px-5 py-2" href="#">
+<span class="material-symbols-outlined mb-1">person</span>
+<span class="font-label text-[11px] font-medium tracking-wide">Profile</span>
+</a>
+</nav>
+<!-- FAB for New Interaction (Contextual) -->
+<button class="fixed bottom-28 right-6 w-14 h-14 bg-primary rounded-full shadow-[0_8px_24px_0_rgba(0,91,191,0.3)] flex items-center justify-center text-white active:scale-90 transition-transform z-40">
+<span class="material-symbols-outlined text-2xl">add_comment</span>
+</button>
+</body></html>

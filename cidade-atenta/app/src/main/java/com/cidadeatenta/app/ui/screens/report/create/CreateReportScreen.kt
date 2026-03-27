@@ -11,6 +11,10 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.ArrowDropDown
+import com.cidadeatenta.app.ui.theme.PrimaryColor
+import com.cidadeatenta.app.ui.theme.SecondaryColor
+import com.cidadeatenta.app.ui.theme.BackgroundColor
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
@@ -28,11 +32,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.cidadeatenta.app.ui.components.CidaButton
-import com.cidadeatenta.app.ui.components.CidaTextField
+import androidx.compose.ui.unit.sp
+import com.cidadeatenta.app.ui.components.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,46 +54,7 @@ fun CreateReportScreen(
     var isAnonymous by remember { mutableStateOf(false) }
     var selectedImageUri by remember { mutableStateOf<android.net.Uri?>(null) }
     val context = LocalContext.current
-
-    var locationSelectionMode by remember { mutableStateOf("CURRENT") }
     var selectedLocation by remember { mutableStateOf(LatLng(-23.550520, -46.633308)) }
-
-    var cameraUri by remember { mutableStateOf<android.net.Uri?>(null) }
-    
-    val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture(),
-        onResult = { success -> 
-            if (success && cameraUri != null) {
-                selectedImageUri = cameraUri
-                com.cidadeatenta.app.data.api.MockCidadeAtentaApi.lastMockImageUri = cameraUri.toString()
-            }
-        }
-    )
-
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        if (permissions[android.Manifest.permission.ACCESS_FINE_LOCATION] == true) {
-            viewModel.fetchCurrentLocation(context) { latLng ->
-                selectedLocation = latLng
-            }
-        }
-    }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted && cameraUri != null) {
-            cameraLauncher.launch(cameraUri!!)
-        } else {
-            // Mostrar erro de permissão (opcional)
-        }
-    }
-
-    fun createCameraUri(): android.net.Uri {
-        val file = java.io.File(context.cacheDir, "camera_photo_${System.currentTimeMillis()}.jpg")
-        return FileProvider.getUriForFile(context, "com.cidadeatenta.app.fileprovider", file)
-    }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -109,17 +75,18 @@ fun CreateReportScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Nova Ocorrência", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar")
+                title = { 
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(end = 48.dp)) {
+                        Text("Nova Ocorrência", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = PrimaryColor)
+                        Text("Preencha os dados abaixo", style = MaterialTheme.typography.labelSmall, color = SecondaryColor)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = PrimaryColor)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = BackgroundColor)
             )
         }
     ) { padding ->
@@ -127,132 +94,70 @@ fun CreateReportScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .background(BackgroundColor)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            
-            // Image Attachment Section (Mock)
-            Text("Evidência (Foto)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            // Photo Section
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .clickable { 
+                        photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                    .shadow(2.dp, RoundedCornerShape(24.dp)),
+                shape = RoundedCornerShape(24.dp),
+                color = Color.White
             ) {
-                MockImageButton(
-                    icon = Icons.Default.CameraAlt,
-                    text = "Tirar Foto",
-                    onClick = { 
-                        val uri = createCameraUri()
-                        cameraUri = uri
-                        
-                        // Check for Camera Permission
-                        val permission = android.Manifest.permission.CAMERA
-                        val isPermissionGranted = context.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                        
-                        if (isPermissionGranted) {
-                            cameraLauncher.launch(uri)
-                        } else {
-                            permissionLauncher.launch(permission)
-                        }
-                    },
-                    selected = selectedImageUri != null && selectedImageUri == cameraUri
-                )
-                MockImageButton(
-                    icon = Icons.Default.Image,
-                    text = "Galeria",
-                    onClick = { 
-                        photoPickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        ) 
-                    },
-                    selected = selectedImageUri != null
-                )
-            }
-            if (selectedImageUri != null) {
-                Text(
-                    text = "Imagem selecionada com sucesso!",
-                    color = MaterialTheme.colorScheme.tertiary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-
-            Divider()
-
-            // Location Section
-            Text("Localização", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            
-            Row(modifier = Modifier.fillMaxWidth()) {
-                FilterChip(
-                    selected = locationSelectionMode == "CURRENT",
-                    onClick = { 
-                        locationSelectionMode = "CURRENT"
-                        locationPermissionLauncher.launch(
-                            arrayOf(
-                                android.Manifest.permission.ACCESS_FINE_LOCATION,
-                                android.Manifest.permission.ACCESS_COARSE_LOCATION
-                            )
-                        )
-                    },
-                    label = { Text("Local Atual (GPS)") },
-                    modifier = Modifier.weight(1f).padding(end = 4.dp)
-                )
-                FilterChip(
-                    selected = locationSelectionMode == "MAP",
-                    onClick = { locationSelectionMode = "MAP" },
-                    label = { Text("Pino no Mapa") },
-                    modifier = Modifier.weight(1f).padding(start = 4.dp)
-                )
-            }
-            
-            if (locationSelectionMode == "MAP") {
-                val cameraPositionState = rememberCameraPositionState {
-                    position = CameraPosition.fromLatLngZoom(selectedLocation, 15f)
-                }
-                Box(modifier = Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(8.dp))) {
-                    GoogleMap(
+                if (selectedImageUri != null) {
+                    coil.compose.AsyncImage(
+                        model = selectedImageUri,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                    )
+                } else {
+                    Column(
                         modifier = Modifier.fillMaxSize(),
-                        cameraPositionState = cameraPositionState,
-                        onMapClick = { latLng -> selectedLocation = latLng }
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Marker(state = MarkerState(position = selectedLocation))
-                    }
-                }
-                Text("Toque no mapa para alterar a localização.", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-            } else {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                        Text("Sua localização será coletada (Simulação)", fontWeight = FontWeight.Medium)
-                        Text("Ponto ajustado pelo GPS de alta precisão", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                        Icon(Icons.Default.CameraAlt, contentDescription = null, tint = PrimaryColor, modifier = Modifier.size(48.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text("Anexar foto da ocorrência", style = MaterialTheme.typography.titleMedium, color = PrimaryColor)
+                        Text("Clique para abrir a galeria", style = MaterialTheme.typography.labelSmall, color = SecondaryColor)
                     }
                 }
             }
 
-            Divider()
-
-            // Details Section
-            Text("Detalhes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            
-            // Category Dropdown Mock (Using Buttons for simplicity in MVP)
-            Text("Categoria do Problema:")
+            // Category Selection
+            Text("Categoria do Problema", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = PrimaryColor)
             var expandedCategory by remember { mutableStateOf(false) }
-            
-            ExposedDropdownMenuBox(
-                expanded = expandedCategory,
-                onExpandedChange = { expandedCategory = !expandedCategory }
-            ) {
-                OutlinedTextField(
-                    value = categories.find { it.id == selectedCategoryId }?.name ?: "Selecione...",
-                    onValueChange = {},
-                    readOnly = true,
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedCategory) },
-                    modifier = Modifier.menuAnchor().fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                ExposedDropdownMenu(
+            Box {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().height(56.dp).clickable { expandedCategory = true },
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.White,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.5f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = categories.find { it.id == selectedCategoryId }?.name ?: "Selecione uma categoria...",
+                            color = if (selectedCategoryId.isEmpty()) Color.Gray else Color.Black
+                        )
+                        Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = PrimaryColor)
+                    }
+                }
+                DropdownMenu(
                     expanded = expandedCategory,
-                    onDismissRequest = { expandedCategory = false }
+                    onDismissRequest = { expandedCategory = false },
+                    modifier = Modifier.fillMaxWidth(0.9f).background(Color.White)
                 ) {
                     categories.forEach { category ->
                         DropdownMenuItem(
@@ -266,32 +171,56 @@ fun CreateReportScreen(
                 }
             }
 
-            CidaTextField(
+            // Description
+            Text("Descrição", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = PrimaryColor)
+            PremiumTextField(
                 value = description,
                 onValueChange = { description = it },
-                label = "Descrição (opcional)",
-                placeholder = "Detalhe o problema...",
+                label = "Descreva o que está acontecendo...",
                 singleLine = false,
-                minLines = 3
+                minLines = 4
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = isAnonymous, onCheckedChange = { isAnonymous = it })
-                Text("Denúncia Anônima")
+            // Location
+            Text("Localização", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = PrimaryColor)
+            Surface(
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.White,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.5f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = PrimaryColor, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text("Detectando localização...", color = SecondaryColor, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+
+            // Anonymous
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Switch(
+                    checked = isAnonymous,
+                    onCheckedChange = { isAnonymous = it },
+                    colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = PrimaryColor)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text("Relatar anonimamente", fontWeight = FontWeight.Bold, color = PrimaryColor)
+                    Text("Seus dados não serão exibidos publicamente", style = MaterialTheme.typography.labelSmall, color = SecondaryColor)
+                }
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            if (uiState is CreateReportState.Error) {
-                Text(
-                    text = (uiState as CreateReportState.Error).message,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
-
-            CidaButton(
-                text = if (uiState is CreateReportState.Loading) "Enviando..." else "Enviar Ocorrência",
+            // Submit Button
+            PremiumButton(
+                text = if (uiState is CreateReportState.Loading) "Enviando..." else "Enviar ocorrência",
                 onClick = {
                     viewModel.submitReport(
                         categoryId = selectedCategoryId, 
@@ -303,7 +232,7 @@ fun CreateReportScreen(
                         context = context
                     )
                 },
-                enabled = uiState !is CreateReportState.Loading
+                enabled = uiState !is CreateReportState.Loading && selectedCategoryId.isNotEmpty()
             )
         }
     }
@@ -316,22 +245,25 @@ fun RowScope.MockImageButton(
     onClick: () -> Unit,
     selected: Boolean
 ) {
-    val bgColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+    val bgColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
     val contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val borderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.15f)
     
-    Box(
+    Surface(
+        onClick = onClick,
         modifier = Modifier
             .weight(1f)
-            .height(80.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(bgColor)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+            .height(80.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = bgColor,
+        border = androidx.compose.foundation.BorderStroke(1.dp, borderColor)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = null, tint = contentColor)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text, color = contentColor, style = MaterialTheme.typography.labelMedium)
+        Box(contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(icon, contentDescription = null, tint = contentColor)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(text, color = contentColor, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
